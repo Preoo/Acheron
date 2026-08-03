@@ -1,0 +1,12 @@
+FormKey: 000810:Acheron.esm
+VersionControl: 13546
+EditorID: AcheronExecutionFac
+Name:
+  TargetLanguage: English
+  Value: Acheron Executed
+Flags:
+- HiddenFromPC
+CrimeValues:
+  Arrest: True
+  AttackOnSight: True
+VendorValues: {}

@@ -2,9 +2,11 @@
 
 #include "Acheron/Animation/Animation.h"
 #include "Acheron/Defeat.h"
+#include "Acheron/Misc.h"
 #include "Acheron/Validation.h"
-#include "Util/FormLookup.h"
-#include "Util/StringUtil.h"
+#include "shared/KrisV/Random.h"
+#include "shared/KrisV/Util/FormLookup.h"
+#include "shared/KrisV/Util/String.h"
 
 namespace Acheron
 {
@@ -369,11 +371,7 @@ namespace Acheron
             if (actor->IsHostileToActor(a_victim)) {
                 return true;
             }
-#ifdef SKYRIM_SUPPORT_VR
             const auto target = actor->GetActorRuntimeData().currentCombatTarget.get();
-#else
-            const auto target = actor->currentCombatTarget.get();
-#endif
             return target ? target.get() == a_victim || !target->IsHostileToActor(a_victim) || a_victim->IsPlayerRef() && target->IsPlayerTeammate() : false;
         };
         std::vector<RE::Actor*> memberlist{ a_aggressor };

@@ -1,5 +1,9 @@
 #pragma once
 
+#include <charconv>
+#include <string>
+#include <string_view>
+
 namespace Util
 {
     static inline RE::FormID FormFromString(const std::string_view& a_string, int base)

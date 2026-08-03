@@ -18,36 +18,21 @@ static_assert(magic_enum::is_magic_enum_supported);
 #include <spdlog/sinks/msvc_sink.h>
 #pragma warning(pop)
 
-#ifdef SKYRIM_SUPPORT_VR
 #undef max
 #undef min
 #undef GetObject
-#endif
 
 namespace logger = SKSE::log;
 namespace fs = std::filesystem;
 using namespace std::literals;
 using json = nlohmann::json;
 
-#include "Acheron/Misc.h"
 #include "GameForms.h"
-#include "Util/Random.h"
-#include "Util/Singleton.h"
-
 #include "Serialization/Serialize.h"
 #include "Serialization/Settings.h"
 
 static constexpr auto CONFIGPATH = [](std::string file) -> std::string { return "Data\\SKSE\\Acheron\\"s + file; };
 
-#ifdef SKYRIM_SUPPORT_AE
-#define RELID(SE, AE) REL::ID(AE)
-#define OFFSET(SE, AE) AE
-#else  // SE & VR
-#define RELID(SE, AE) REL::ID(SE)
-#define OFFSET(SE, AE) SE
-#endif
-
-using Serialize = Serialization::Serialize;
 namespace stl
 {
     using namespace SKSE::stl;
