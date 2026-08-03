@@ -391,7 +391,6 @@ namespace Acheron
     template <bool MoveFinish>
     float Hooks::FallAndPhysicsDamage(RE::Actor* a_this, float a_fallDistance, float a_defaultMult)
     {
-        float dmg = _FallAndPhysicsDamage(a_this, a_fallDistance, a_defaultMult);
         // shortcircuit fall and physics damage since it makes no sense to me
         // that world damage could defeat. Additionally this led to issues with
         // mods that add traps since those would now defeat the player and leave
@@ -399,8 +398,8 @@ namespace Acheron
         // non-immersive reload. Traps such as spike trap in a hole is one
         // example of this. Also this would mess up the fall death for "diving"
         // mod.
-        // if (dmg <= 0.0f)
-        if (true)
+        return _FallAndPhysicsDamage(a_this, a_fallDistance, a_defaultMult);
+        if (dmg <= 0.0f)
             return dmg;
         float adj_dmg = dmg;
         AdjustByDifficultyMult(adj_dmg, a_this->IsPlayerRef(), MoveFinish);
