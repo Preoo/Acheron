@@ -112,7 +112,14 @@ namespace Acheron
             return;
         }
 
-        if (Settings::fKdHealthThresh) {
+        const auto calendar = RE::Calendar::GetSingleton();
+        const auto seconds_passed = data->GetSecondsDefeated();
+
+        // BUG: actor can be defeated in a fashion where restored health pushes
+        // it above percentage defined below, leading to instant defeat cancellation
+        // FIX: first try to fix this is to just add a timeout requirement for the
+        // health threshold rescue.
+        if (Settings::fKdHealthThresh && seconds_passed >= (Settings::iKdFallbackTimer * calendar->GetTimescale() * 0.1f)) {
             if (GetAVPercent(a_player, RE::ActorValue::kHealth) >= Settings::fKdHealthThresh) {
                 Defeat::RescueActor(a_player, true);
                 return;
@@ -120,8 +127,6 @@ namespace Acheron
         }
 
         if (Settings::iKdFallbackTimer) {
-            const auto calendar = RE::Calendar::GetSingleton();
-            const auto seconds_passed = data->GetSecondsDefeated();
             if (seconds_passed >= Settings::iKdFallbackTimer * calendar->GetTimescale()) {
                 Defeat::RescueDelayed(a_player, true);
                 return;
@@ -398,23 +403,23 @@ namespace Acheron
         // example of this. Also this would mess up the fall death for "diving"
         // mod.
         return _FallAndPhysicsDamage(a_this, a_fallDistance, a_defaultMult);
-        if (dmg <= 0.0f)
-            return dmg;
-        float adj_dmg = dmg;
-        AdjustByDifficultyMult(adj_dmg, a_this->IsPlayerRef(), MoveFinish);
-        const float hp = a_this->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
-        if (adj_dmg < hp)
-            return dmg;
-        if (!Validation::CanProcessDamage() || Defeat::IsDamageImmune(a_this))
-            return dmg;
-        if (!IsNPC(a_this) || a_this->IsCommandedActor() || !Validation::ValidatePair(a_this, nullptr))
-            return dmg;
-        if (a_this->IsPlayerRef() && RE::PlayerCharacter::GetSingleton()->IsGodMode())
-            return dmg;
-        if (a_this->AsMagicTarget()->HasEffectWithArchetype(RE::MagicTarget::Archetype::kEtherealize))
-            return dmg;
-        auto aggressor = Processing::AggressorInfo(nullptr, a_this);
-        return Processing::RegisterDefeat(a_this, aggressor) ? 0.0f : dmg;
+        // if (dmg <= 0.0f)
+        //     return dmg;
+        // float adj_dmg = dmg;
+        // AdjustByDifficultyMult(adj_dmg, a_this->IsPlayerRef(), MoveFinish);
+        // const float hp = a_this->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
+        // if (adj_dmg < hp)
+        //     return dmg;
+        // if (!Validation::CanProcessDamage() || Defeat::IsDamageImmune(a_this))
+        //     return dmg;
+        // if (!IsNPC(a_this) || a_this->IsCommandedActor() || !Validation::ValidatePair(a_this, nullptr))
+        //     return dmg;
+        // if (a_this->IsPlayerRef() && RE::PlayerCharacter::GetSingleton()->IsGodMode())
+        //     return dmg;
+        // if (a_this->AsMagicTarget()->HasEffectWithArchetype(RE::MagicTarget::Archetype::kEtherealize))
+        //     return dmg;
+        // auto aggressor = Processing::AggressorInfo(nullptr, a_this);
+        // return Processing::RegisterDefeat(a_this, aggressor) ? 0.0f : dmg;
     }
 
     uint8_t* Hooks::DoDetect(RE::Actor* viewer, RE::Actor* target, int32_t& detectval, uint8_t& unk04, uint8_t& unk05, uint32_t& unk06, RE::NiPoint3& pos, float& unk08, float& unk09, float& unk10)
