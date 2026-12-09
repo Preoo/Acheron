@@ -265,6 +265,49 @@ jobs:
           $releaseDir = Join-Path $env:GITHUB_WORKSPACE "release"
           New-Item -ItemType Directory -Path $releaseDir -Force | Out-Null
 
+          $packRoot = Join-Path $env:RUNNER_TEMP ("pack-" + $artifactName.Replace('.', '-'))
+          if (Test-Path $packRoot) {
+            Remove-Item -Path $packRoot -Recurse -Force
+          }
+          New-Item -ItemType Directory -Path $packRoot -Force | Out-Null
+
+          @(
+            'Scripts'
+            'Interface'
+            'Source/Scripts'
+            'SKSE/Plugins'
+            'SKSE/CustomConsole'
+            'SKSE/Acheron'
+            'meshes'
+          ) | ForEach-Object {
+            New-Item -ItemType Directory -Path (Join-Path $packRoot $_) -Force | Out-Null
+          }
+
+          $copyMap = @(
+            @{ Source = 'artifacts/compiled-papyrus/*'; Destination = 'Scripts'; Recurse = $true }
+            @{ Source = 'artifacts/built-esm/Acheron.esm'; Destination = 'Acheron.esm'; Recurse = $false }
+            @{ Source = 'artifacts/built-dll/*'; Destination = 'SKSE/Plugins'; Recurse = $true }
+            # Static dist assets (committed to repo)
+            @{ Source = 'dist/Interface/*'; Destination = 'Interface'; Recurse = $true }
+            @{ Source = 'dist/Source/Scripts/*'; Destination = 'Source/Scripts'; Recurse = $true }
+            @{ Source = 'dist/SKSE/Acheron/*'; Destination = 'SKSE/Acheron'; Recurse = $true }
+            @{ Source = 'dist/SKSE/CustomConsole/*'; Destination = 'SKSE/CustomConsole'; Recurse = $true }
+            @{ Source = 'dist/meshes/*'; Destination = 'meshes'; Recurse = $true }
+          )
+
+          foreach ($item in $copyMap) {
+            $destination = Join-Path $packRoot $item.Destination
+            if ($item.Recurse) {
+              Copy-Item -Path $item.Source -Destination $destination -Recurse -Force
+            } else {
+              Copy-Item -Path $item.Source -Destination $destination -Force
+            }
+          }
+
+          $archivePath = Join-Path $releaseDir "$artifactName.zip"
+          Remove-Item -Path $archivePath -Force -ErrorAction SilentlyContinue
+          Compress-Archive -Path (Join-Path $packRoot '*') -DestinationPath $archivePath -Force
+
           "artifact_name=$artifactName" >> $env:GITHUB_OUTPUT
 
       - name: Upload package artifacts
