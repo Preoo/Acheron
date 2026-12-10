@@ -483,7 +483,7 @@ namespace Acheron
 
     float Hooks::GetIncomingEffectDamage(RE::Actor* subject)
     {
-        const auto magicTarget = a_target->AsMagicTarget();
+        const auto magicTarget = subject->AsMagicTarget();
         const auto effects = magicTarget ? magicTarget->GetActiveEffectList() : nullptr;
         if (!effects)
             return 0.0f;
